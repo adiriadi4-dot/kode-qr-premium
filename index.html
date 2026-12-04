@@ -630,7 +630,7 @@
         modal.classList.add('hidden');
       }
 
-      loginBtn.addEventListener('click', () => {
+      function handleEmailLogin() {
         const emailVal = emailInput.value.trim().toLowerCase();
 
         if (!emailVal || !emailVal.includes('@')) {
@@ -670,7 +670,15 @@
         localStorage.setItem(CURRENT_SESSION_KEY, emailVal);
 
         modal.classList.add('hidden');
-        alert(`Login Berhasil! Perangkat ini terdaftar sebagai slot ke-${registry[emailVal]} dari 3 kuota maksimal.`);
+        showToast(`Login Berhasil! Perangkat terdaftar sebagai slot ke-${registry[emailVal]} dari 3 kuota maksimal.`, 'success');
+      }
+
+      loginBtn.addEventListener('click', handleEmailLogin);
+      emailInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleEmailLogin();
+        }
       });
       // --- END SISTEM LOGIN EMAIL ---
 
@@ -716,7 +724,7 @@
             const enc = data.encryption || 'WPA';
             const pass = (data.password || '').trim();
             if (enc !== 'nopass' && !pass) return { error: 'Masukkan kata sandi atau pilih "nopass" jika tanpa sandi.' };
-            const esc = (s) => s.replace(/([\;,:"])/g, '\$1');
+            const esc = (s) => s.replace(/([\\;,:"])/g, '\\$1');
             const payload = `WIFI:T:${enc};S:${esc(ssid)};P:${enc === 'nopass' ? '' : esc(pass)};;`;
             return { payload, label: `WiFi-${ssid}` };
           }
@@ -745,8 +753,7 @@
               data.website ? `URL:${data.website.trim()}` : '',
               'END:VCARD'
             ].filter(Boolean);
-            return { payload: lines.join('
-'), label: `vCard-${name}` };
+            return { payload: lines.join('\n'), label: `vCard-${name}` };
           }
         },
         email: {
@@ -921,7 +928,9 @@
 
       function renderQRToElement(container, { text, size = 240, colorDark = '#0F172A', colorLight = '#FFFFFF' }) {
         container.innerHTML = '';
-        new QRCode(container, { text, width: size, height: size, colorDark, colorLight, correctLevel: QRCode.CorrectLevel.H });
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(container, { text, width: size, height: size, colorDark, colorLight, correctLevel: QRCode.CorrectLevel.H });
+        }
       }
 
       function buildExportDataURL({ text, size = 512, colorDark = '#0F172A', colorLight = '#FFFFFF', caption = '' }) {
@@ -1104,11 +1113,9 @@
 
         document.getElementById('encodedPayloadText').textContent = state.currentPayload;
 
-        if (typeof QRCode !== 'undefined') {
-          renderQRToElement(document.getElementById('qrCanvasContainer'), {
-            text: state.currentPayload, size: state.previewSize, colorDark: state.fgColor, colorLight: state.bgColor
-          });
-        }
+        renderQRToElement(document.getElementById('qrCanvasContainer'), {
+          text: state.currentPayload, size: state.previewSize, colorDark: state.fgColor, colorLight: state.bgColor
+        });
       }
 
       const fgInput = document.getElementById('fgColorInput');
