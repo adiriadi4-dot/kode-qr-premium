@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR STUDIO PREMIUM — Buat. Kustomisasi. Unduh.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Crect width='40' height='40' rx='10' fill='url(%23qrGrad)'/%3E%3Cpath d='M11 11H18V18H11V11ZM13 13V16H16V13H13Z' fill='white'/%3E%3Cpath d='M22 11H29V18H22V11ZM24 13V16H27V13H24Z' fill='white'/%3E%3Cpath d='M11 22H18V29H11V22ZM13 24V27H16V24H13Z' fill='white'/%3E%3Crect x='22' y='22' width='3' height='3' fill='%2338BDF8'/%3E%3Crect x='26' y='22' width='3' height='3' fill='white'/%3E%3Crect x='22' y='26' width='3' height='3' fill='white'/%3E%3Crect x='26' y='26' width='3' height='3' fill='%2338BDF8'/%3E%3Cdefs%3E%3ClinearGradient id='qrGrad' x1='0' y1='0' x2='40' y2='40' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%230F172A'/%3E%3Cstop offset='1' stop-color='%232563EB'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- CDN Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <style>
+    :root {
+      --navy-950: #090D16;
+      --navy-900: #0F172A;
+      --navy-800: #1E293B;
+      --navy-700: #334155;
+      --electric-600: #2563EB;
+      --electric-500: #3B82F6;
+      --electric-100: #DBEAFE;
+      --electric-50: #EFF6FF;
+      --cyan-500: #06B6D4;
+      --white: #FFFFFF;
+      --bg-page: #F4F7FB;
+      --border: #E2E8F0;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07);
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; background-color: var(--bg-page); color: var(--text-main); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .app-shell { display: flex; min-height: 100vh; }
+    .mobile-header { display: none; position: fixed; top: 0; left: 0; right: 0; height: 60px; background: var(--navy-900); color: var(--white); padding: 0 16px; align-items: center; justify-content: space-between; z-index: 90; }
+    .mobile-only { display: none; }
+    .sidebar { width: 270px; background: var(--navy-900); color: var(--white); display: flex; flex-direction: column; padding: 24px 16px; position: fixed; top: 0; bottom: 0; left: 0; z-index: 100; transition: transform 0.28s ease; }
+    .sidebar-header { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-title, .brand-name { font-weight: 800; font-size: 1rem; letter-spacing: 0.02em; display: flex; align-items: center; gap: 6px; }
+    .brand-tagline { font-size: 0.72rem; color: #94A3B8; }
+    .badge-pro { background: linear-gradient(135deg, var(--electric-500), var(--cyan-500)); color: var(--white); font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 6px; letter-spacing: 0.05em; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 24px; flex: 1; }
+    .nav-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: none; border-radius: var(--radius-md); background: transparent; color: #CBD5E1; font-family: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: var(--transition); text-align: left; }
+    .nav-item svg { width: 19px; height: 19px; }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.07); color: var(--white); }
+    .nav-item.active { background: var(--electric-600); color: var(--white); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35); }
+    .nav-badge { margin-left: auto; background: rgba(255, 255, 255, 0.16); color: var(--white); font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; }
+    .sidebar-footer { padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .privacy-pill { display: flex; align-items: flex-start; gap: 10px; background: rgba(255, 255, 255, 0.05); padding: 12px; border-radius: var(--radius-md); font-size: 0.78rem; color: #CBD5E1; }
+    .privacy-pill svg { width: 20px; height: 20px; color: #38BDF8; flex-shrink: 0; margin-top: 2px; }
+    .privacy-pill small { display: block; color: #94A3B8; font-size: 0.7rem; margin-top: 2px; }
+    .main-content { flex: 1; margin-left: 270px; padding: 28px 32px 48px; max-width: 1440px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .topbar h1 { font-size: 1.65rem; font-weight: 800; color: var(--navy-900); }
+    .topbar p { color: var(--text-muted); font-size: 0.9rem; }
+    .view { display: none; animation: fadeIn 0.22s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm); }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .card-header h3 { font-size: 1.05rem; font-weight: 700; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-sm); }
+    .stat-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+    .stat-icon.blue { background: var(--electric-50); color: var(--electric-600); }
+    .stat-icon.navy { background: #F1F5F9; color: var(--navy-900); }
+    .stat-icon.cyan { background: #ECFEFF; color: #0891B2; }
+    .stat-icon.green { background: #ECFDF5; color: #059669; }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.3rem; font-weight: 800; color: var(--navy-900); }
+    .dashboard-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+    .hero-banner { background: linear-gradient(135deg, var(--navy-900) 0%, #1E3A8A 100%); color: var(--white); border: none; display: flex; flex-direction: column; justify-content: center; }
+    .pill-accent { display: inline-block; width: fit-content; background: rgba(56, 189, 248, 0.18); color: #7DD3FC; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+    .hero-banner h2 { font-size: 1.5rem; line-height: 1.3; margin-bottom: 10px; }
+    .hero-banner p { color: #CBD5E1; font-size: 0.92rem; margin-bottom: 20px; }
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .quick-tile { background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 0.8rem; color: var(--navy-900); transition: var(--transition); }
+    .quick-tile svg { color: var(--electric-600); width: 20px; height: 20px; }
+    .quick-tile:hover { border-color: var(--electric-500); background: var(--electric-50); transform: translateY(-2px); }
+    .studio-layout { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 24px; align-items: start; }
+    .sticky-card { position: sticky; top: 24px; }
+    .type-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; }
+    .type-btn { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-page); border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.82rem; font-weight: 600; color: var(--navy-800); cursor: pointer; transition: var(--transition); }
+    .type-btn svg { width: 16px; height: 16px; color: var(--electric-600); flex-shrink: 0; }
+    .type-btn:hover { border-color: var(--electric-500); }
+    .type-btn.active { background: var(--electric-50); border-color: var(--electric-600); color: var(--electric-600); }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.83rem; font-weight: 600; color: var(--navy-800); margin-bottom: 6px; }
+    input[type="text"], input[type="url"], input[type="email"], input[type="tel"], input[type="password"], textarea, .form-select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.9rem; color: var(--text-main); background: var(--white); transition: var(--transition); }
+    input:focus, textarea:focus, .form-select:focus { outline: none; border-color: var(--electric-600); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .color-picker-box { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 6px 10px; background: var(--white); }
+    .color-picker-box input[type="color"] { width: 32px; height: 28px; border: none; background: none; cursor: pointer; }
+    .color-picker-box span { font-size: 0.85rem; font-weight: 600; font-family: monospace; }
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .swatch-btn { display: flex; width: 48px; height: 28px; border-radius: 8px; overflow: hidden; border: 2px solid var(--border); cursor: pointer; transition: var(--transition); }
+    .swatch-btn span { flex: 1; height: 100%; }
+    .swatch-btn.active { border-color: var(--electric-600); transform: scale(1.08); }
+    .preview-stage { background: repeating-conic-gradient(#F1F5F9 0% 25%, #FFFFFF 0% 50%) 50% / 18px 18px; border: 1px dashed #CBD5E1; border-radius: var(--radius-md); padding: 28px 16px; display: flex; align-items: center; justify-content: center; min-height: 290px; }
+    .qr-export-card { padding: 18px; border-radius: 14px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; align-items: center; transition: var(--transition); }
+    .qr-canvas-box img, .qr-canvas-box canvas { display: block; border-radius: 4px; }
+    .qr-caption { margin-top: 12px; font-weight: 800; font-size: 0.92rem; letter-spacing: 0.04em; text-align: center; max-width: 240px; word-break: break-word; }
+    .encoded-preview-box { margin-top: 16px; background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .encoded-header { display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .encoded-preview-box code { display: block; font-size: 0.78rem; color: var(--navy-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .download-center { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .download-center label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; }
+    .download-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: var(--radius-sm); font-family: inherit; font-size: 0.88rem; font-weight: 700; border: 1.5px solid transparent; cursor: pointer; transition: var(--transition); text-decoration: none; }
+    .btn svg { width: 17px; height: 17px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--navy-900); color: var(--white); }
+    .btn-primary:hover:not(:disabled) { background: var(--electric-600); }
+    .btn-electric { background: var(--electric-600); color: var(--white); }
+    .btn-electric:hover:not(:disabled) { background: #1D4ED8; }
+    .btn-secondary { background: var(--electric-50); color: var(--electric-600); border-color: var(--electric-100); }
+    .btn-secondary:hover:not(:disabled) { background: var(--electric-100); }
+    .btn-outline-light { background: transparent; color: var(--white); border-color: rgba(255, 255, 255, 0.3); }
+    .btn-outline-light:hover { background: rgba(255, 255, 255, 0.1); }
+    .btn-ghost { background: transparent; color: var(--text-muted); }
+    .btn-ghost:hover { background: var(--bg-page); color: var(--navy-900); }
+    .btn-danger { background: #FEF2F2; color: var(--danger); border-color: #FECACA; }
+    .btn-danger:hover { background: var(--danger); color: var(--white); }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; }
+    .btn-xs { padding: 4px 8px; font-size: 0.74rem; }
+    .w-full { width: 100%; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    .icon-btn { background: transparent; border: none; color: var(--white); cursor: pointer; padding: 6px; }
+    .error-banner { background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600; margin-top: 8px; }
+    .warning-banner { display: flex; align-items: center; gap: 10px; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 0.8rem; margin-bottom: 14px; }
+    .warning-banner svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .pill-info { background: var(--electric-50); color: var(--electric-600); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .bulk-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; align-items: start; }
+    .bulk-grid, .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .templates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+    .template-card, .history-item, .bulk-item { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; background: var(--white); display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition); }
+    .template-card:hover, .history-item:hover { border-color: var(--electric-500); box-shadow: var(--shadow-md); }
+    .template-preview-strip { height: 74px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .bulk-item { align-items: center; text-align: center; }
+    .bulk-item img { width: 120px; height: 120px; margin-bottom: 10px; }
+    .bulk-item-label { font-size: 0.78rem; font-weight: 600; color: var(--navy-800); word-break: break-all; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .history-thumb { display: flex; justify-content: center; padding: 12px; border-radius: var(--radius-sm); margin-bottom: 10px; }
+    .history-meta { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+    .history-title { font-size: 0.86rem; font-weight: 700; word-break: break-all; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .history-actions { display: flex; gap: 8px; }
+    .recent-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .recent-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .full-span { grid-column: 1 / -1; }
+    .guide-steps, .best-practices { padding-left: 20px; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; color: var(--navy-700); }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+    .empty-state svg { width: 38px; height: 38px; color: #94A3B8; margin-bottom: 10px; }
+    .empty-state h4 { color: var(--navy-900); margin-bottom: 4px; }
+    .loading-state { text-align: center; padding: 32px; }
+    .spinner { width: 32px; height: 32px; border: 3px solid var(--electric-100); border-top-color: var(--electric-600); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 10px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast-container { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 999; }
+    .toast { background: var(--navy-900); color: var(--white); padding: 12px 16px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; box-shadow: var(--shadow-md); border-left: 4px solid var(--electric-500); animation: slideIn 0.2s ease; }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.success { border-left-color: var(--success); }
+    @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .hidden { display: none !important; }
+    .mt-10 { margin-top: 10px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-20 { margin-top: 20px; }
+    .mt-24 { margin-top: 24px; }
+    .mb-20 { margin-bottom: 20px; }
+    .helper-text { font-size: 0.86rem; color: var(--text-muted); }
+    
+    /* Login Modal Styles */
+    .license-modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999; padding: 16px;
+    }
+    .license-modal-card {
+      background: #FFFFFF; border-radius: 16px; padding: 28px; width: 100%; max-width: 440px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid, .studio-layout, .bulk-layout, .help-grid { grid-template-columns: 1fr; }
+      .sticky-card { position: static; }
+    }
+    @media (max-width: 768px) {
+      .mobile-header { display: flex; }
+      .mobile-only { display: block; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 80px 16px 36px; }
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Modal Login Email Pembelian (Versi Indonesia - Winme & Lynk.id) -->
+  <div id="licenseModal" class="license-modal-overlay">
+    <div class="license-modal-card">
+      <div class="brand" style="margin-bottom: 16px;">
+        <svg width="32" height="32" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#2563EB"/><path d="M11 11H18V18H11V11ZM13 13V16H16V13H13Z" fill="white"/><path d="M22 11H29V18H22V11ZM24 13V16H27V13H24Z" fill="white"/><path d="M11 22H18V29H11V22ZM13 24V27H16V24H13Z" fill="white"/></svg>
+        <div>
+          <div style="font-weight: 800; font-size: 1rem; color: #0F172A;">QR STUDIO <span class="badge-pro">PRO</span></div>
+          <div style="font-size: 0.72rem; color: #64748B;">Aktivasi Otomatis Email Pembelian</div>
+        </div>
+      </div>
+      
+      <h3 style="font-size: 1.1rem; margin-bottom: 8px; color: #0F172A;">Masukkan Email Pembelian Anda</h3>
+      <p class="helper-text" style="margin-bottom: 16px;">
+        1 Email pembelian di <strong>Lynk.id</strong> atau <strong>Winme</strong> berlaku otomatis untuk maksimal <strong>3 perangkat/akun</strong>. Jika perangkat ke-4 mencoba login dengan email yang sama, akses akan ditolak dan wajib melakukan pembelian baru.
+      </p>
+
+      <div class="form-group">
+        <input type="email" id="buyerEmailInput" placeholder="namaemail@gmail.com" />
+      </div>
+      
+      <div id="licenseError" class="error-banner hidden" style="margin-bottom: 12px;"></div>
+
+      <button type="button" id="loginEmailBtn" class="btn btn-primary w-full">
+        Masuk ke Aplikasi
+      </button>
+      
+      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #E2E8F0; text-align: center;">
+        <p style="font-size: 0.78rem; color: #64748B; margin-bottom: 8px;">
+          Belum punya lisensi atau kuota 3 perangkat sudah habis?
+        </p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <a href="https://lynk.id/riadi401" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+            Beli di Lynk.id →
+          </a>
+          <a href="https://winme.id/jayaraya1" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+            Beli di Winme →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="mobile-header">
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#2563EB"/><path d="M11 11H18V18H11V11ZM13 13V16H16V13H13Z" fill="white"/><path d="M22 11H29V18H22V11ZM24 13V16H27V13H24Z" fill="white"/><path d="M11 22H18V29H11V22ZM13 24V27H16V24H13Z" fill="white"/></svg>
+        <div>
+          <span class="brand-name">QR STUDIO</span>
+          <span class="badge-pro">PREMIUM</span>
+        </div>
+      </div>
+      <button id="mobileMenuBtn" class="icon-btn" aria-label="Buka Menu"><i data-lucide="menu"></i></button>
+    </header>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#2563EB"/><path d="M11 11H18V18H11V11ZM13 13V16H16V13H13Z" fill="white"/><path d="M22 11H29V18H22V11ZM24 13V16H27V13H24Z" fill="white"/><path d="M11 22H18V29H11V22ZM13 24V27H16V24H13Z" fill="white"/></svg>
+          <div>
+            <div class="brand-title">QR STUDIO <span class="badge-pro">PRO</span></div>
+            <div class="brand-tagline">Buat. Kustomisasi. Unduh.</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Tutup Menu"><i data-lucide="x"></i></button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navigasi Utama">
+        <button class="nav-item active" data-view="dashboard"><i data-lucide="layout-dashboard"></i><span>Beranda</span></button>
+        <button class="nav-item" data-view="create"><i data-lucide="qr-code"></i><span>Buat QR Code</span></button>
+        <button class="nav-item" data-view="bulk"><i data-lucide="layers"></i><span>Generator Massal</span></button>
+        <button class="nav-item" data-view="templates"><i data-lucide="sparkles"></i><span>Template Bisnis</span></button>
+        <button class="nav-item" data-view="history"><i data-lucide="history"></i><span>Riwayat QR</span><span id="historyBadge" class="nav-badge">0</span></button>
+        <button class="nav-item" data-view="help"><i data-lucide="help-circle"></i><span>Panduan & Info</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-pill">
+          <i data-lucide="shield-check"></i>
+          <div><strong>100% Proses Lokal</strong><small>Tanpa pelacakan server. Tetap jalan offline setelah dimuat.</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">Beranda</h1>
+          <p id="pageSubtitle">Ringkasan ruang kerja QR Anda dan pintasan pembuatan cepat.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" data-goto="create"><i data-lucide="plus"></i> Buat QR Baru</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: BERANDA -->
+      <section id="view-dashboard" class="view active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i data-lucide="qr-code"></i></div>
+            <div><span class="stat-label">QR Tersimpan</span><h2 id="statTotalSaved" class="stat-value">0</h2></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon navy"><i data-lucide="grid"></i></div>
+            <div><span class="stat-label">Format QR Didukung</span><h2 class="stat-value">11 Jenis</h2></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon cyan"><i data-lucide="palette"></i></div>
+            <div><span class="stat-label">Template Siap Pakai</span><h2 class="stat-value">7 Desain</h2></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i data-lucide="maximize"></i></div>
+            <div><span class="stat-label">Resolusi Ekspor Maks</span><h2 class="stat-value">1024 × 1024 px</h2></div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card hero-banner">
+            <span class="pill-accent">Siap Komersial • Tanpa Biaya Langganan</span>
+            <h2>Desain QR Code Profesional untuk Bisnis Anda dalam Hitungan Detik</h2>
+            <p>Buat file PNG dan PDF siap cetak hingga resolusi 1024px untuk kemasan produk, menu meja kafe, akses Wi-Fi tamu, kartu nama vCard, dan promosi media sosial.</p>
+            <div class="btn-group">
+              <button class="btn btn-electric" data-goto="create"><i data-lucide="wand-2"></i> Mulai Buat QR</button>
+              <button class="btn btn-outline-light" data-goto="templates"><i data-lucide="sparkles"></i> Lihat Template</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Pintasan Mulai Cepat</h3></div>
+            <div class="quick-grid">
+              <button class="quick-tile" data-quick-type="url"><i data-lucide="globe"></i><span>Website / Toko</span></button>
+              <button class="quick-tile" data-quick-type="whatsapp"><i data-lucide="message-circle"></i><span>Chat WhatsApp</span></button>
+              <button class="quick-tile" data-quick-type="wifi"><i data-lucide="wifi"></i><span>Akses Wi-Fi</span></button>
+              <button class="quick-tile" data-quick-type="vcard"><i data-lucide="contact"></i><span>Kartu Nama vCard</span></button>
+              <button class="quick-tile" data-quick-type="instagram"><i data-lucide="instagram"></i><span>Instagram</span></button>
+              <button class="quick-tile" data-quick-type="maps"><i data-lucide="map-pin"></i><span>Google Maps</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-24">
+          <div class="card-header">
+            <h3>Aktivitas QR Terbaru</h3>
+            <button class="btn btn-ghost btn-sm" data-goto="history">Lihat Semua Riwayat →</button>
+          </div>
+          <div id="dashboardRecentList" class="recent-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: BUAT QR -->
+      <section id="view-create" class="view">
+        <div class="studio-layout">
+          <div class="studio-controls">
+            <div class="card">
+              <div class="card-header">
+                <h3>1. Pilih Jenis QR Code</h3>
+                <button id="clearFormBtn" class="btn btn-ghost btn-sm" type="button"><i data-lucide="eraser"></i> Bersihkan Form</button>
+              </div>
+              <div id="qrTypeSelector" class="type-grid">
+                <button type="button" class="type-btn active" data-type="url"><i data-lucide="globe"></i> Link Website</button>
+                <button type="button" class="type-btn" data-type="text"><i data-lucide="file-text"></i> Teks Biasa</button>
+                <button type="button" class="type-btn" data-type="wifi"><i data-lucide="wifi"></i> Wi-Fi</button>
+                <button type="button" class="type-btn" data-type="vcard"><i data-lucide="contact"></i> Kontak / vCard</button>
+                <button type="button" class="type-btn" data-type="email"><i data-lucide="mail"></i> Email</button>
+                <button type="button" class="type-btn" data-type="phone"><i data-lucide="phone"></i> Telepon</button>
+                <button type="button" class="type-btn" data-type="whatsapp"><i data-lucide="message-circle"></i> WhatsApp</button>
+                <button type="button" class="type-btn" data-type="maps"><i data-lucide="map-pin"></i> Google Maps</button>
+                <button type="button" class="type-btn" data-type="instagram"><i data-lucide="instagram"></i> Instagram</button>
+                <button type="button" class="type-btn" data-type="youtube"><i data-lucide="youtube"></i> YouTube</button>
+                <button type="button" class="type-btn" data-type="tiktok"><i data-lucide="music-2"></i> TikTok</button>
+              </div>
+            </div>
+
+            <div class="card mt-20">
+              <div class="card-header"><h3>2. Isi Data & Nama File</h3></div>
+              <div class="form-group">
+                <label for="customQrNameInput">Nama Khusus QR (Untuk Nama File & Riwayat)</label>
+                <input type="text" id="customQrNameInput" placeholder="Contoh: Menu Meja 01 / Promo Toko" />
+              </div>
+              <form id="qrContentForm" novalidate>
+                <div id="dynamicFieldsContainer"></div>
+                <div id="formErrorBanner" class="error-banner hidden" role="alert"></div>
+              </form>
+            </div>
+
+            <div class="card mt-20">
+              <div class="card-header">
+                <h3>3. Kustomisasi Tampilan</h3>
+                <button id="resetDesignBtn" class="btn btn-ghost btn-sm" type="button"><i data-lucide="rotate-ccw"></i> Reset Desain</button>
+              </div>
+
+              <div class="form-group">
+                <label>Pilihan Warna Cepat</label>
+                <div class="swatch-row" id="colorPresets">
+                  <button type="button" class="swatch-btn active" data-fg="#0F172A" data-bg="#FFFFFF" title="Navy Klasik"><span style="background:#0F172A"></span><span style="background:#FFFFFF"></span></button>
+                  <button type="button" class="swatch-btn" data-fg="#1D4ED8" data-bg="#EFF6FF" title="Biru Elektrik"><span style="background:#1D4ED8"></span><span style="background:#EFF6FF"></span></button>
+                  <button type="button" class="swatch-btn" data-fg="#065F46" data-bg="#ECFDF5" title="Hijau Zamrud"><span style="background:#065F46"></span><span style="background:#ECFDF5"></span></button>
+                  <button type="button" class="swatch-btn" data-fg="#7C2D12" data-bg="#FFF7ED" title="Kafe Hangat"><span style="background:#7C2D12"></span><span style="background:#FFF7ED"></span></button>
+                  <button type="button" class="swatch-btn" data-fg="#FFFFFF" data-bg="#0F172A" title="Mode Gelap"><span style="background:#FFFFFF"></span><span style="background:#0F172A"></span></button>
+                  <button type="button" class="swatch-btn" data-fg="#581C87" data-bg="#FAF5FF" title="Ungu Kreator"><span style="background:#581C87"></span><span style="background:#FAF5FF"></span></button>
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div class="form-group">
+                  <label for="fgColorInput">Warna Kode QR</label>
+                  <div class="color-picker-box"><input type="color" id="fgColorInput" value="#0F172A" /><span id="fgColorHex">#0F172A</span></div>
+                </div>
+                <div class="form-group">
+                  <label for="bgColorInput">Warna Latar Belakang</label>
+                  <div class="color-picker-box"><input type="color" id="bgColorInput" value="#FFFFFF" /><span id="bgColorHex">#FFFFFF</span></div>
+                </div>
+              </div>
+
+              <div id="contrastWarning" class="warning-banner hidden">
+                <i data-lucide="alert-triangle"></i>
+                <span>Kontras warna terlalu rendah. Gunakan warna QR gelap dan latar terang agar mudah dipindai kamera HP.</span>
+              </div>
+
+              <div class="two-col">
+                <div class="form-group">
+                  <label for="previewSizeRange">Ukuran Pratinjau (<span id="previewSizeLabel">240</span> px)</label>
+                  <input type="range" id="previewSizeRange" min="180" max="300" step="10" value="240" />
+                </div>
+                <div class="form-group">
+                  <label for="qrCaptionInput">Teks Bingkai / Judul Bawah (Opsional)</label>
+                  <input type="text" id="qrCaptionInput" maxlength="40" placeholder="Contoh: SCAN UNTUK MENU" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-preview">
+            <div class="card sticky-card">
+              <div class="card-header">
+                <h3>Pratinjau Langsung</h3>
+                <span id="activeTypePill" class="pill-info">Link Website</span>
+              </div>
+
+              <div class="preview-stage" id="previewStage">
+                <div id="qrCardFrame" class="qr-export-card" style="background-color:#FFFFFF; color:#0F172A;">
+                  <div id="qrCanvasContainer" class="qr-canvas-box"></div>
+                  <div id="qrCaptionPreview" class="qr-caption hidden"></div>
+                </div>
+              </div>
+
+              <div class="encoded-preview-box">
+                <div class="encoded-header">
+                  <span>Data Terkodekan</span>
+                  <button type="button" id="copyContentBtn" class="btn btn-ghost btn-xs"><i data-lucide="copy"></i> Salin Isi</button>
+                </div>
+                <code id="encodedPayloadText">https://tokoanda.com</code>
+              </div>
+
+              <div class="download-center">
+                <label for="exportSizeSelect">Resolusi & Format Unduhan</label>
+                <select id="exportSizeSelect" class="form-select">
+                  <option value="256">256 × 256 px (Web / Medsos)</option>
+                  <option value="512" selected>512 × 512 px (Cetak Standar)</option>
+                  <option value="1024">1024 × 1024 px (Kemasan Resolusi Tinggi)</option>
+                </select>
+                <div class="download-row">
+                  <button type="button" id="downloadPngBtn" class="btn btn-primary w-full"><i data-lucide="download"></i> Unduh PNG</button>
+                  <button type="button" id="downloadPdfBtn" class="btn btn-electric w-full"><i data-lucide="file-text"></i> Unduh PDF</button>
+                </div>
+                <button type="button" id="saveHistoryBtn" class="btn btn-secondary w-full mt-10"><i data-lucide="bookmark-plus"></i> Simpan ke Riwayat</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: GENERATOR MASSAL -->
+      <section id="view-bulk" class="view">
+        <div class="bulk-layout">
+          <div class="card">
+            <div class="card-header">
+              <h3>Generator QR Code Massal</h3>
+              <span class="pill-info">Maksimal 50 baris per proses</span>
+            </div>
+            <p class="helper-text">Masukkan satu tautan, teks, atau kode per baris. Setiap baris akan otomatis dibuatkan QR Code individual dan siap diunduh sekaligus dalam satu file ZIP.</p>
+
+            <div class="form-group mt-16">
+              <label for="bulkInputArea">Daftar Data Massal (Satu data per baris)</label>
+              <textarea id="bulkInputArea" rows="8" placeholder="https://tokoanda.com/produk-1&#10;https://tokoanda.com/produk-2&#10;MEJA-01-VIP&#10;https://instagram.com/brandanda"></textarea>
+            </div>
+
+            <div class="two-col">
+              <div class="form-group">
+                <label for="bulkSizeSelect">Ukuran Ekspor (PNG)</label>
+                <select id="bulkSizeSelect" class="form-select">
+                  <option value="256">256 × 256 px</option>
+                  <option value="512" selected>512 × 512 px</option>
+                  <option value="1024">1024 × 1024 px</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bulkFgColor">Warna QR</label>
+                <div class="color-picker-box">
+                  <input type="color" id="bulkFgColor" value="#0F172A" />
+                  <span id="bulkFgHex">#0F172A</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-group mt-16">
+              <button type="button" id="generateBulkBtn" class="btn btn-primary"><i data-lucide="zap"></i> Buat QR Massal</button>
+              <button type="button" id="fillBulkSampleBtn" class="btn btn-secondary">Isi Contoh Data</button>
+              <button type="button" id="clearBulkBtn" class="btn btn-ghost">Hapus</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Hasil QR Massal (<span id="bulkCountLabel">0</span>)</h3>
+              <button type="button" id="downloadBulkZipBtn" class="btn btn-electric btn-sm" disabled><i data-lucide="archive"></i> Unduh Semua (.ZIP)</button>
+            </div>
+
+            <div id="bulkLoading" class="loading-state hidden">
+              <div class="spinner"></div>
+              <p>Sedang membuat QR code resolusi tinggi...</p>
+            </div>
+
+            <div id="bulkEmptyState" class="empty-state">
+              <i data-lucide="layers"></i>
+              <h4>Belum Ada QR Massal Dibuat</h4>
+              <p>Tempelkan daftar tautan atau kode di sebelah kiri lalu klik <strong>Buat QR Massal</strong>.</p>
+            </div>
+
+            <div id="bulkResultsGrid" class="bulk-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: TEMPLATE BISNIS -->
+      <section id="view-templates" class="view">
+        <div class="card mb-20">
+          <h3>Template QR Bisnis Siap Pakai</h3>
+          <p class="helper-text">Klik template di bawah ini untuk memuat kombinasi warna pilihan, format QR, dan teks ajakan langsung ke dalam studio.</p>
+        </div>
+        <div id="templatesGrid" class="templates-grid"></div>
+      </section>
+
+      <!-- VIEW 5: RIWAYAT QR -->
+      <section id="view-history" class="view">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Riwayat QR Code Tersimpan</h3>
+              <p class="helper-text">Tersimpan aman di memori browser Anda. Buka kembali desain mana pun untuk diedit atau diunduh ulang.</p>
+            </div>
+            <button type="button" id="clearAllHistoryBtn" class="btn btn-danger btn-sm"><i data-lucide="trash-2"></i> Hapus Semua Riwayat</button>
+          </div>
+
+          <div id="historyEmptyState" class="empty-state hidden">
+            <i data-lucide="history"></i>
+            <h4>Riwayat QR Anda Masih Kosong</h4>
+            <p>Buat QR code dan klik <strong>Simpan ke Riwayat</strong> untuk menyimpannya di sini.</p>
+            <button type="button" class="btn btn-primary mt-12" data-goto="create">Buat QR Pertama Anda</button>
+          </div>
+
+          <div id="historyGrid" class="history-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: PANDUAN & INFO -->
+      <section id="view-help" class="view">
+        <div class="help-grid">
+          <div class="card">
+            <h3>Cara Menggunakan QR STUDIO PREMIUM</h3>
+            <ol class="guide-steps">
+              <li><strong>Login Email Pembelian:</strong> Masukkan email yang digunakan saat pembelian di Lynk.id atau Winme untuk membuka aplikasi secara otomatis.</li>
+              <li><strong>Masukkan Data Valid:</strong> Isi formulir dengan link website, Wi-Fi, vCard kontak, WhatsApp, atau akun media sosial.</li>
+              <li><strong>Sesuaikan Branding:</strong> Atur warna merek Anda, judul bingkai, dan pastikan kontras warna aman.</li>
+              <li><strong>Ekspor PNG & PDF:</strong> Unduh gambar PNG resolusi tinggi atau dokumen PDF A4 siap cetak.</li>
+              <li><strong>Produksi Massal:</strong> Ubah hingga 50 baris data menjadi arsip ZIP dalam sekali klik.</li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <h3>Tips Pemindaian Optimal</h3>
+            <ul class="best-practices">
+              <li><strong>Jaga Kontras Tinggi:</strong> Gunakan warna gelap untuk pola QR dan warna terang untuk latar belakang.</li>
+              <li><strong>Area Putih (Quiet Zone):</strong> QR Studio otomatis memberi jarak margin putih agar kamera HP cepat membaca kode.</li>
+              <li><strong>Uji Coba Sebelum Cetak:</strong> Selalu tes pindai hasil unduhan dengan kamera ponsel sebelum dicetak massal.</li>
+            </ul>
+          </div>
+
+          <div class="card full-span">
+            <h3>Informasi Produk & Lisensi</h3>
+            <p class="helper-text"><strong>QR STUDIO PREMIUM v1.0.0</strong> — Dilengkapi Sistem Aktivasi Email Otomatis (Maksimal 3 Perangkat per Email Pembelian). Ditenagai oleh QRCode.js, JSZip, jsPDF, dan Lucide Icons.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Embedded JavaScript Engine with 3-Device Email Login Limit (Indonesian Edition) -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+
+      // --- SISTEM PEMBATASAN 3 AKUN BERBASIS EMAIL PEMBELIAN ---
+      const REGISTRY_STORAGE_KEY = 'qr_studio_email_registry_id_v1';
+      const CURRENT_SESSION_KEY = 'qr_studio_active_buyer_email_id';
+      const LYNK_URL = 'https://lynk.id/riadi401';
+      const WINME_URL = 'https://winme.id/jayaraya1';
+
+      const modal = document.getElementById('licenseModal');
+      const emailInput = document.getElementById('buyerEmailInput');
+      const loginBtn = document.getElementById('loginEmailBtn');
+      const licenseError = document.getElementById('licenseError');
+
+      const activeEmail = localStorage.getItem(CURRENT_SESSION_KEY);
+      if (activeEmail) {
+        modal.classList.add('hidden');
+      }
+
+      loginBtn.addEventListener('click', () => {
+        const emailVal = emailInput.value.trim().toLowerCase();
+
+        if (!emailVal || !emailVal.includes('@')) {
+          licenseError.textContent = 'Silakan masukkan alamat email pembelian yang valid.';
+          licenseError.classList.remove('hidden');
+          return;
+        }
+
+        let registry = {};
+        try {
+          const raw = localStorage.getItem(REGISTRY_STORAGE_KEY);
+          registry = raw ? JSON.parse(raw) : {};
+        } catch {
+          registry = {};
+        }
+
+        const currentUsage = registry[emailVal] || 0;
+        const deviceRegisteredKey = `qr_device_registered_id_${emailVal}`;
+        const isThisDeviceAlreadyRegistered = localStorage.getItem(deviceRegisteredKey) === 'true';
+
+        if (isThisDeviceAlreadyRegistered) {
+          localStorage.setItem(CURRENT_SESSION_KEY, emailVal);
+          modal.classList.add('hidden');
+          showToast('Login berhasil! Selamat datang kembali.', 'success');
+          return;
+        }
+
+        if (currentUsage >= 3) {
+          licenseError.innerHTML = `Email <b>${emailVal}</b> telah mencapai batas maksimum 3 perangkat.<br>Perangkat ke-4 wajib melakukan pembelian lisensi baru di <a href="${LYNK_URL}" target="_blank" rel="noopener noreferrer" style="color:#B91C1C; font-weight:800; text-decoration:underline;">Lynk.id</a> atau <a href="${WINME_URL}" target="_blank" rel="noopener noreferrer" style="color:#B91C1C; font-weight:800; text-decoration:underline;">Winme</a> untuk membuka akses.`;
+          licenseError.classList.remove('hidden');
+          return;
+        }
+
+        registry[emailVal] = currentUsage + 1;
+        localStorage.setItem(REGISTRY_STORAGE_KEY, JSON.stringify(registry));
+        localStorage.setItem(deviceRegisteredKey, 'true');
+        localStorage.setItem(CURRENT_SESSION_KEY, emailVal);
+
+        modal.classList.add('hidden');
+        alert(`Login Berhasil! Perangkat ini terdaftar sebagai slot ke-${registry[emailVal]} dari 3 kuota maksimal.`);
+      });
+      // --- END SISTEM LOGIN EMAIL ---
+
+      const QR_TYPES = {
+        url: {
+          label: 'Link Website',
+          fields: [
+            { name: 'url', label: 'Alamat Website (URL) *', type: 'url', placeholder: 'https://tokoanda.com', default: 'https://tokoanda.com', required: true }
+          ],
+          buildPayload(data) {
+            let val = (data.url || '').trim();
+            if (!val) return { error: 'Silakan masukkan alamat website (URL).' };
+            if (!/^https?:\/\//i.test(val)) val = 'https://' + val;
+            try {
+              new URL(val);
+              return { payload: val, label: val };
+            } catch {
+              return { error: 'Format URL tidak valid (contoh: https://tokoanda.com).' };
+            }
+          }
+        },
+        text: {
+          label: 'Teks Biasa',
+          fields: [
+            { name: 'text', label: 'Pesan Teks atau Kode Promo *', type: 'textarea', placeholder: 'Masukkan teks, kode voucher, atau catatan...', default: 'Selamat Datang di QR Studio Premium!', required: true }
+          ],
+          buildPayload(data) {
+            const val = (data.text || '').trim();
+            if (!val) return { error: 'Isi teks tidak boleh kosong.' };
+            return { payload: val, label: val.slice(0, 32) };
+          }
+        },
+        wifi: {
+          label: 'Akses Wi-Fi',
+          fields: [
+            { name: 'ssid', label: 'Nama Jaringan Wi-Fi (SSID) *', type: 'text', placeholder: 'Kafe_Tamu_WiFi', default: 'WiFi_Tamu', required: true },
+            { name: 'password', label: 'Kata Sandi Wi-Fi', type: 'text', placeholder: 'Masukkan password Wi-Fi', default: 'selamatdatang123' },
+            { name: 'encryption', label: 'Jenis Keamanan', type: 'select', options: ['WPA', 'WEP', 'nopass'], default: 'WPA' }
+          ],
+          buildPayload(data) {
+            const ssid = (data.ssid || '').trim();
+            if (!ssid) return { error: 'Nama Jaringan Wi-Fi (SSID) wajib diisi.' };
+            const enc = data.encryption || 'WPA';
+            const pass = (data.password || '').trim();
+            if (enc !== 'nopass' && !pass) return { error: 'Masukkan kata sandi atau pilih "nopass" jika tanpa sandi.' };
+            const esc = (s) => s.replace(/([\;,:"])/g, '\$1');
+            const payload = `WIFI:T:${enc};S:${esc(ssid)};P:${enc === 'nopass' ? '' : esc(pass)};;`;
+            return { payload, label: `WiFi-${ssid}` };
+          }
+        },
+        vcard: {
+          label: 'Kontak / vCard',
+          fields: [
+            { name: 'fullName', label: 'Nama Lengkap *', type: 'text', placeholder: 'Budi Santoso', default: 'Budi Santoso', required: true },
+            { name: 'org', label: 'Nama Perusahaan / Usaha', type: 'text', placeholder: 'Studio Digital Nusantara', default: 'Studio Digital Nusantara' },
+            { name: 'title', label: 'Jabatan', type: 'text', placeholder: 'Founder / Owner', default: 'Founder' },
+            { name: 'phone', label: 'Nomor Telepon / HP *', type: 'tel', placeholder: '+6281234567890', default: '+6281234567890', required: true },
+            { name: 'email', label: 'Alamat Email', type: 'email', placeholder: 'budi@studiodigital.id', default: 'budi@studiodigital.id' },
+            { name: 'website', label: 'Website', type: 'url', placeholder: 'https://studiodigital.id', default: 'https://studiodigital.id' }
+          ],
+          buildPayload(data) {
+            const name = (data.fullName || '').trim();
+            const phone = (data.phone || '').trim();
+            if (!name) return { error: 'Nama Lengkap wajib diisi untuk vCard.' };
+            if (!phone) return { error: 'Nomor Telepon wajib diisi untuk vCard.' };
+            const lines = [
+              'BEGIN:VCARD', 'VERSION:3.0', `FN:${name}`,
+              data.org ? `ORG:${data.org.trim()}` : '',
+              data.title ? `TITLE:${data.title.trim()}` : '',
+              `TEL;TYPE=CELL:${phone}`,
+              data.email ? `EMAIL:${data.email.trim()}` : '',
+              data.website ? `URL:${data.website.trim()}` : '',
+              'END:VCARD'
+            ].filter(Boolean);
+            return { payload: lines.join('
+'), label: `vCard-${name}` };
+          }
+        },
+        email: {
+          label: 'Email',
+          fields: [
+            { name: 'to', label: 'Email Tujuan *', type: 'email', placeholder: 'halo@brandanda.id', default: 'halo@brandanda.id', required: true },
+            { name: 'subject', label: 'Subjek Email', type: 'text', placeholder: 'Tanya Produk', default: 'Pemesanan Produk' },
+            { name: 'body', label: 'Isi Pesan', type: 'textarea', placeholder: 'Halo, saya ingin bertanya tentang...', default: 'Halo! Saya memindai QR code Anda.' }
+          ],
+          buildPayload(data) {
+            const to = (data.to || '').trim();
+            if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return { error: 'Masukkan alamat email tujuan yang valid.' };
+            const params = new URLSearchParams();
+            if (data.subject) params.set('subject', data.subject.trim());
+            if (data.body) params.set('body', data.body.trim());
+            const qs = params.toString();
+            return { payload: `mailto:${to}${qs ? '?' + qs : ''}`, label: `Email-${to}` };
+          }
+        },
+        phone: {
+          label: 'Nomor Telepon',
+          fields: [
+            { name: 'phone', label: 'Nomor Telepon (dengan kode negara) *', type: 'tel', placeholder: '+6281234567890', default: '+6281234567890', required: true }
+          ],
+          buildPayload(data) {
+            const raw = (data.phone || '').replace(/[^\d+]/g, '');
+            if (raw.length < 6) return { error: 'Masukkan nomor telepon yang valid.' };
+            return { payload: `tel:${raw}`, label: `Telepon-${raw}` };
+          }
+        },
+        whatsapp: {
+          label: 'WhatsApp',
+          fields: [
+            { name: 'waNumber', label: 'Nomor WhatsApp (Awali 62, tanpa +) *', type: 'tel', placeholder: '6281234567890', default: '6281234567890', required: true },
+            { name: 'waMessage', label: 'Pesan Otomatis', type: 'textarea', placeholder: 'Halo! Saya mau pesan...', default: 'Halo! Saya melihat QR code Anda dan ingin memesan.' }
+          ],
+          buildPayload(data) {
+            const num = (data.waNumber || '').replace(/\D/g, '');
+            if (num.length < 7) return { error: 'Masukkan nomor WhatsApp yang valid diawali kode negara (angka saja, contoh: 62812...).' };
+            const msg = (data.waMessage || '').trim();
+            const url = `https://wa.me/${num}${msg ? '?text=' + encodeURIComponent(msg) : ''}`;
+            return { payload: url, label: `WhatsApp-${num}` };
+          }
+        },
+        maps: {
+          label: 'Google Maps',
+          fields: [
+            { name: 'mapsQuery', label: 'Link Google Maps atau Nama Lokasi *', type: 'text', placeholder: 'Alamat Toko atau Link Maps', default: 'https://maps.google.com/?q=Monas+Jakarta', required: true }
+          ],
+          buildPayload(data) {
+            const q = (data.mapsQuery || '').trim();
+            if (!q) return { error: 'Masukkan tautan Google Maps atau nama tempat.' };
+            const payload = /^https?:\/\//i.test(q) ? q : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+            return { payload, label: 'Lokasi-GoogleMaps' };
+          }
+        },
+        instagram: {
+          label: 'Profil Instagram',
+          fields: [
+            { name: 'username', label: 'Username Instagram *', type: 'text', placeholder: 'brandanda (tanpa @)', default: 'instagram', required: true }
+          ],
+          buildPayload(data) {
+            const handle = (data.username || '').trim().replace(/^@/, '');
+            if (!handle) return { error: 'Masukkan username Instagram Anda.' };
+            return { payload: `https://instagram.com/${encodeURIComponent(handle)}`, label: `IG-${handle}` };
+          }
+        },
+        youtube: {
+          label: 'Channel YouTube',
+          fields: [
+            { name: 'channel', label: 'Handle Channel (@nama) atau Link Lengkap *', type: 'text', placeholder: '@channelanda', default: '@YouTube', required: true }
+          ],
+          buildPayload(data) {
+            const val = (data.channel || '').trim();
+            if (!val) return { error: 'Masukkan handle atau tautan channel YouTube.' };
+            const payload = /^https?:\/\//i.test(val) ? val : `https://www.youtube.com/${val.startsWith('@') ? val : '@' + val}`;
+            return { payload, label: `YouTube-${val.replace(/[^a-zA-Z0-9_-]/g, '')}` };
+          }
+        },
+        tiktok: {
+          label: 'Profil TikTok',
+          fields: [
+            { name: 'tiktokUser', label: 'Username TikTok *', type: 'text', placeholder: 'akunanda (tanpa @)', default: 'tiktok', required: true }
+          ],
+          buildPayload(data) {
+            const handle = (data.tiktokUser || '').trim().replace(/^@/, '');
+            if (!handle) return { error: 'Masukkan username TikTok Anda.' };
+            return { payload: `https://www.tiktok.com/@${encodeURIComponent(handle)}`, label: `TikTok-${handle}` };
+          }
+        }
+      };
+
+      const QR_TEMPLATES = [
+        {
+          id: 'online-shop', name: 'Checkout Toko Online', category: 'UMKM & E-Commerce',
+          description: 'Bingkai biru elektrik terpercaya, cocok untuk kartu ucapan paket dan repeat order.',
+          type: 'url', fg: '#1D4ED8', bg: '#EFF6FF', caption: 'SCAN UNTUK BELANJA LAGI', sampleData: { url: 'https://tokoanda.com/promo' }
+        },
+        {
+          id: 'restaurant-menu', name: 'Menu Restoran & Kafe', category: 'Kuliner & Kafe',
+          description: 'Kontras warna cokelat hangat yang elegan untuk tent card meja dan meja kasir.',
+          type: 'url', fg: '#7C2D12', bg: '#FFF7ED', caption: 'SCAN UNTUK MENU DIGITAL', sampleData: { url: 'https://kafeanda.com/menu' }
+        },
+        {
+          id: 'wifi-access', name: 'Akses Wi-Fi Tamu', category: 'Kafe & Penginapan',
+          description: 'Koneksi Wi-Fi otomatis dalam sekali pindai untuk pengunjung kafe, kantor, atau homestay.',
+          type: 'wifi', fg: '#0F172A', bg: '#F0F9FF', caption: 'WI-FI GRATIS TAMU', sampleData: { ssid: 'Kafe_Tamu_5G', password: 'SelamatDatang2026', encryption: 'WPA' }
+        },
+        {
+          id: 'business-card', name: 'Kartu Nama Digital vCard', category: 'Profesional & Bisnis',
+          description: 'Desain navy & putih minimalis yang langsung menyimpan nomor kontak ke ponsel klien.',
+          type: 'vcard', fg: '#0F172A', bg: '#FFFFFF', caption: 'SIMPAN KONTAK SAYA', sampleData: { fullName: 'Rizky Pratama', org: 'Nusantara Studio', title: 'Direktur', phone: '+6281298765432', email: 'rizky@nusantarastudio.id', website: 'https://nusantarastudio.id' }
+        },
+        {
+          id: 'product-packaging', name: 'Kemasan & Panduan Produk', category: 'Retail & Skincare',
+          description: 'Palet hijau zamrud bersih untuk stiker kemasan, label makanan, dan panduan pemakaian.',
+          type: 'url', fg: '#065F46', bg: '#ECFDF5', caption: 'INFO & PANDUAN PRODUK', sampleData: { url: 'https://brandanda.id/panduan' }
+        },
+        {
+          id: 'social-media', name: 'Promosi Media Sosial', category: 'Kreator Konten',
+          description: 'Aksen ungu royal mencolok untuk menarik pengikut baru ke Instagram, TikTok, atau YouTube.',
+          type: 'instagram', fg: '#581C87', bg: '#FAF5FF', caption: 'IKUTI KAMI', sampleData: { username: 'akunbrandanda' }
+        },
+        {
+          id: 'event-registration', name: 'Registrasi Acara & Seminar', category: 'Event & Workshop',
+          description: 'Gaya slate gelap kontras tinggi untuk pemindaian cepat di meja registrasi peserta.',
+          type: 'url', fg: '#0F172A', bg: '#E2E8F0', caption: 'REGISTRASI PESERTA', sampleData: { url: 'https://event.domainanda.id/daftar' }
+        }
+      ];
+
+      const HISTORY_STORAGE_KEY = 'qr_studio_premium_history_id_v1';
+      const QRHistoryManager = {
+        getAll() {
+          try {
+            const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : [];
+          } catch { return []; }
+        },
+        save(entry) {
+          const items = this.getAll();
+          const newItem = { id: 'qr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), createdAt: new Date().toISOString(), ...entry };
+          items.unshift(newItem);
+          const trimmed = items.slice(0, 60);
+          localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(trimmed));
+          return newItem;
+        },
+        remove(id) {
+          const filtered = this.getAll().filter((item) => item.id !== id);
+          localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(filtered));
+          return filtered;
+        },
+        clearAll() { localStorage.removeItem(HISTORY_STORAGE_KEY); }
+      };
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const bigint = parseInt(clean, 16);
+        return { r: (bigint >> 16) & 255, g: (bigint >> 8) & 255, b: bigint & 255 };
+      }
+      function relativeLuminance({ r, g, b }) {
+        const [rs, gs, bs] = [r, g, b].map((v) => {
+          const c = v / 255;
+          return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+      }
+      function getContrastRatio(hex1, hex2) {
+        const l1 = relativeLuminance(hexToRgb(hex1));
+        const l2 = relativeLuminance(hexToRgb(hex2));
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+
+      function renderQRToElement(container, { text, size = 240, colorDark = '#0F172A', colorLight = '#FFFFFF' }) {
+        container.innerHTML = '';
+        new QRCode(container, { text, width: size, height: size, colorDark, colorLight, correctLevel: QRCode.CorrectLevel.H });
+      }
+
+      function buildExportDataURL({ text, size = 512, colorDark = '#0F172A', colorLight = '#FFFFFF', caption = '' }) {
+        return new Promise((resolve) => {
+          const tempDiv = document.createElement('div');
+          tempDiv.style.position = 'fixed';
+          tempDiv.style.left = '-9999px';
+          document.body.appendChild(tempDiv);
+
+          const quietMargin = Math.round(size * 0.08);
+          const innerQrSize = size - quietMargin * 2;
+          const captionHeight = caption.trim() ? Math.round(size * 0.12) : 0;
+
+          new QRCode(tempDiv, { text, width: innerQrSize, height: innerQrSize, colorDark, colorLight, correctLevel: QRCode.CorrectLevel.H });
+
+          setTimeout(() => {
+            const sourceCanvas = tempDiv.querySelector('canvas');
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = size;
+            outCanvas.height = size + captionHeight;
+            const ctx = outCanvas.getContext('2d');
+
+            ctx.fillStyle = colorLight;
+            ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+            if (sourceCanvas) {
+              ctx.drawImage(sourceCanvas, quietMargin, quietMargin, innerQrSize, innerQrSize);
+            }
+
+            if (caption.trim()) {
+              ctx.fillStyle = colorDark;
+              const fontSize = Math.max(14, Math.round(size * 0.048));
+              ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", Arial, sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(caption.trim(), size / 2, size + captionHeight / 2 - Math.round(quietMargin * 0.25));
+            }
+
+            const dataUrl = outCanvas.toDataURL('image/png');
+            document.body.removeChild(tempDiv);
+            resolve(dataUrl);
+          }, 30);
+        });
+      }
+
+      function sanitizeFilename(raw) {
+        return (raw || 'qr-code').replace(/^https?:\/\//i, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 42) || 'qr-studio';
+      }
+
+      const VIEW_META = {
+        dashboard: { title: 'Beranda', subtitle: 'Ringkasan ruang kerja QR Anda dan pintasan pembuatan cepat.' },
+        create: { title: 'Buat QR Code', subtitle: 'Kustomisasi konten, warna, dan pengaturan ekspor resolusi tinggi.' },
+        bulk: { title: 'Generator QR Massal', subtitle: 'Buat hingga 50 QR code sekaligus dan unduh dalam satu file ZIP.' },
+        templates: { title: 'Template Bisnis', subtitle: 'Mulai lebih cepat dengan desain siap pakai untuk bisnis & kreator.' },
+        history: { title: 'Riwayat QR', subtitle: 'Kelola, buka kembali, atau unduh ulang QR code yang tersimpan.' },
+        help: { title: 'Panduan & Info', subtitle: 'Cara penggunaan, tips pemindaian optimal, dan informasi produk.' }
+      };
+
+      const state = {
+        activeView: 'dashboard',
+        qrType: 'url',
+        customName: '',
+        formData: { url: 'https://tokoanda.com' },
+        fgColor: '#0F172A',
+        bgColor: '#FFFFFF',
+        previewSize: 240,
+        caption: '',
+        currentPayload: 'https://tokoanda.com',
+        currentLabel: 'tokoanda-com',
+        isValid: true
+      };
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3200);
+      }
+
+      function switchView(viewName) {
+        if (!VIEW_META[viewName]) return;
+        state.activeView = viewName;
+        document.querySelectorAll('.view').forEach((el) => el.classList.remove('active'));
+        document.getElementById(`view-${viewName}`).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach((btn) => btn.classList.toggle('active', btn.dataset.view === viewName));
+        document.getElementById('pageTitle').textContent = VIEW_META[viewName].title;
+        document.getElementById('pageSubtitle').textContent = VIEW_META[viewName].subtitle;
+        document.getElementById('sidebar').classList.remove('open');
+        if (viewName === 'history' || viewName === 'dashboard') refreshHistoryUI();
+      }
+
+      document.querySelectorAll('.nav-item').forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+      document.querySelectorAll('[data-goto]').forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.goto)));
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => document.getElementById('sidebar').classList.add('open'));
+      document.getElementById('closeSidebarBtn').addEventListener('click', () => document.getElementById('sidebar').classList.remove('open'));
+
+      document.querySelectorAll('[data-quick-type]').forEach((tile) => {
+        tile.addEventListener('click', () => { selectQRType(tile.dataset.quickType); switchView('create'); });
+      });
+
+      const customNameInput = document.getElementById('customQrNameInput');
+      customNameInput.addEventListener('input', () => {
+        state.customName = customNameInput.value;
+        updateLivePreview();
+      });
+
+      function renderDynamicForm(useDefaults = true) {
+        const config = QR_TYPES[state.qrType];
+        const container = document.getElementById('dynamicFieldsContainer');
+        document.getElementById('activeTypePill').textContent = config.label;
+
+        if (useDefaults) {
+          state.formData = {};
+          config.fields.forEach((f) => { state.formData[f.name] = f.default || ''; });
+        }
+
+        container.innerHTML = config.fields.map((field) => {
+          const val = state.formData[field.name] ?? '';
+          if (field.type === 'textarea') {
+            return `<div class="form-group"><label for="fld_${field.name}">${field.label}</label><textarea id="fld_${field.name}" data-field="${field.name}" rows="3" placeholder="${field.placeholder || ''}">${val}</textarea></div>`;
+          }
+          if (field.type === 'select') {
+            const opts = field.options.map((o) => `<option value="${o}" ${val === o ? 'selected' : ''}>${o}</option>`).join('');
+            return `<div class="form-group"><label for="fld_${field.name}">${field.label}</label><select id="fld_${field.name}" data-field="${field.name}" class="form-select">${opts}</select></div>`;
+          }
+          return `<div class="form-group"><label for="fld_${field.name}">${field.label}</label><input type="${field.type}" id="fld_${field.name}" data-field="${field.name}" value="${String(val).replace(/"/g, '&quot;')}" placeholder="${field.placeholder || ''}" /></div>`;
+        }).join('');
+
+        container.querySelectorAll('[data-field]').forEach((input) => {
+          input.addEventListener('input', () => { state.formData[input.dataset.field] = input.value; updateLivePreview(); });
+        });
+
+        updateLivePreview();
+      }
+
+      function selectQRType(type, customData = null) {
+        if (!QR_TYPES[type]) return;
+        state.qrType = type;
+        document.querySelectorAll('.type-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.type === type));
+        if (customData) { state.formData = { ...customData }; renderDynamicForm(false); }
+        else { renderDynamicForm(true); }
+      }
+
+      document.querySelectorAll('.type-btn').forEach((btn) => btn.addEventListener('click', () => selectQRType(btn.dataset.type)));
+
+      function updateLivePreview() {
+        const config = QR_TYPES[state.qrType];
+        const result = config.buildPayload(state.formData);
+        const errorBanner = document.getElementById('formErrorBanner');
+
+        if (result.error) {
+          state.isValid = false;
+          errorBanner.textContent = result.error;
+          errorBanner.classList.remove('hidden');
+        } else {
+          state.isValid = true;
+          state.currentPayload = result.payload;
+          state.currentLabel = state.customName.trim() || result.label;
+          errorBanner.classList.add('hidden');
+        }
+
+        const ratio = getContrastRatio(state.fgColor, state.bgColor);
+        document.getElementById('contrastWarning').classList.toggle('hidden', ratio >= 3.0);
+
+        const cardFrame = document.getElementById('qrCardFrame');
+        cardFrame.style.backgroundColor = state.bgColor;
+        cardFrame.style.color = state.fgColor;
+
+        const captionEl = document.getElementById('qrCaptionPreview');
+        const displayCaption = state.caption.trim() || state.customName.trim();
+        if (displayCaption) {
+          captionEl.textContent = displayCaption;
+          captionEl.classList.remove('hidden');
+        } else {
+          captionEl.classList.add('hidden');
+        }
+
+        document.getElementById('encodedPayloadText').textContent = state.currentPayload;
+
+        if (typeof QRCode !== 'undefined') {
+          renderQRToElement(document.getElementById('qrCanvasContainer'), {
+            text: state.currentPayload, size: state.previewSize, colorDark: state.fgColor, colorLight: state.bgColor
+          });
+        }
+      }
+
+      const fgInput = document.getElementById('fgColorInput');
+      const bgInput = document.getElementById('bgColorInput');
+      const sizeRange = document.getElementById('previewSizeRange');
+      const captionInput = document.getElementById('qrCaptionInput');
+
+      function syncDesignInputs() {
+        fgInput.value = state.fgColor;
+        bgInput.value = state.bgColor;
+        document.getElementById('fgColorHex').textContent = state.fgColor.toUpperCase();
+        document.getElementById('bgColorHex').textContent = state.bgColor.toUpperCase();
+        sizeRange.value = state.previewSize;
+        document.getElementById('previewSizeLabel').textContent = state.previewSize;
+        captionInput.value = state.caption;
+        customNameInput.value = state.customName;
+      }
+
+      fgInput.addEventListener('input', () => { state.fgColor = fgInput.value; syncDesignInputs(); updateLivePreview(); });
+      bgInput.addEventListener('input', () => { state.bgColor = bgInput.value; syncDesignInputs(); updateLivePreview(); });
+
+      document.querySelectorAll('#colorPresets .swatch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#colorPresets .swatch-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.fgColor = btn.dataset.fg;
+          state.bgColor = btn.dataset.bg;
+          syncDesignInputs();
+          updateLivePreview();
+        });
+      });
+
+      sizeRange.addEventListener('input', () => {
+        state.previewSize = parseInt(sizeRange.value, 10);
+        document.getElementById('previewSizeLabel').textContent = state.previewSize;
+        updateLivePreview();
+      });
+
+      captionInput.addEventListener('input', () => { state.caption = captionInput.value; updateLivePreview(); });
+
+      document.getElementById('resetDesignBtn').addEventListener('click', () => {
+        state.fgColor = '#0F172A'; state.bgColor = '#FFFFFF'; state.previewSize = 240; state.caption = ''; state.customName = '';
+        syncDesignInputs(); updateLivePreview(); showToast('Pengaturan desain dikembalikan ke awal.');
+      });
+
+      document.getElementById('clearFormBtn').addEventListener('click', () => {
+        const config = QR_TYPES[state.qrType];
+        config.fields.forEach((f) => { state.formData[f.name] = f.type === 'select' ? f.options[0] : ''; });
+        state.customName = '';
+        renderDynamicForm(false); showToast('Formulir dibersihkan.');
+      });
+
+      document.getElementById('copyContentBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(state.currentPayload);
+          showToast('Data QR berhasil disalin!', 'success');
+        } catch { showToast('Gagal menyalin otomatis.', 'error'); }
+      });
+
+      document.getElementById('downloadPngBtn').addEventListener('click', async () => {
+        if (!state.isValid) { showToast('Perbaiki kesalahan input terlebih dahulu sebelum mengunduh.', 'error'); return; }
+        const exportSize = parseInt(document.getElementById('exportSizeSelect').value, 10) || 512;
+        const displayCaption = state.caption.trim() || state.customName.trim();
+        const dataUrl = await buildExportDataURL({
+          text: state.currentPayload, size: exportSize, colorDark: state.fgColor, colorLight: state.bgColor, caption: displayCaption
+        });
+        const filename = `${sanitizeFilename(state.currentLabel)}-${exportSize}px.png`;
+        const link = document.createElement('a');
+        link.href = dataUrl; link.download = filename; link.click();
+        showToast(`Berhasil mengunduh ${filename}`, 'success');
+      });
+
+      document.getElementById('downloadPdfBtn').addEventListener('click', async () => {
+        if (!state.isValid) { showToast('Perbaiki kesalahan input terlebih dahulu sebelum mengunduh PDF.', 'error'); return; }
+        if (typeof window.jspdf === 'undefined') {
+          showToast('Pustaka PDF sedang dimuat. Periksa koneksi internet Anda.', 'error');
+          return;
+        }
+
+        const exportSize = 1024;
+        const displayCaption = state.caption.trim() || state.customName.trim();
+        const dataUrl = await buildExportDataURL({
+          text: state.currentPayload, size: exportSize, colorDark: state.fgColor, colorLight: state.bgColor, caption: displayCaption
+        });
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(22);
+        pdf.setTextColor(15, 23, 42);
+        pdf.text('QR STUDIO PREMIUM', pageWidth / 2, 25, { align: 'center' });
+
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(11);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text(`Jenis: ${QR_TYPES[state.qrType].label} | Nama: ${state.currentLabel}`, pageWidth / 2, 33, { align: 'center' });
+
+        const imgSize = 120;
+        const xPos = (pageWidth - imgSize) / 2;
+        const yPos = 45;
+        pdf.addImage(dataUrl, 'PNG', xPos, yPos, imgSize, imgSize);
+
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(10);
+        pdf.setTextColor(51, 65, 85);
+        pdf.text('Data / Tujuan Terkodekan:', 20, 182);
+
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(9);
+        pdf.setTextColor(100, 116, 139);
+        const splitText = pdf.splitTextToSize(state.currentPayload, pageWidth - 40);
+        pdf.text(splitText, 20, 190);
+
+        pdf.setFont('helvetica', 'italic');
+        pdf.setFontSize(8);
+        pdf.setTextColor(148, 163, 184);
+        pdf.text('Dibuat dengan QR Studio Premium • 100% Pemrosesan Lokal Aman', pageWidth / 2, pageHeight - 15, { align: 'center' });
+
+        const filename = `${sanitizeFilename(state.currentLabel)}.pdf`;
+        pdf.save(filename);
+        showToast(`Berhasil mengunduh PDF: ${filename}`, 'success');
+      });
+
+      document.getElementById('saveHistoryBtn').addEventListener('click', async () => {
+        if (!state.isValid) { showToast('Perbaiki kesalahan input sebelum menyimpan.', 'error'); return; }
+        const displayCaption = state.caption.trim() || state.customName.trim();
+        const thumbUrl = await buildExportDataURL({
+          text: state.currentPayload, size: 256, colorDark: state.fgColor, colorLight: state.bgColor, caption: displayCaption
+        });
+        QRHistoryManager.save({
+          qrType: state.qrType, typeLabel: QR_TYPES[state.qrType].label, formData: { ...state.formData },
+          payload: state.currentPayload, label: state.currentLabel, fgColor: state.fgColor, bgColor: state.bgColor,
+          caption: displayCaption, thumbUrl
+        });
+        refreshHistoryUI();
+        showToast('Tersimpan ke Riwayat QR!', 'success');
+      });
+
+      function renderTemplates() {
+        const grid = document.getElementById('templatesGrid');
+        grid.innerHTML = QR_TEMPLATES.map((tpl) => `
+          <div class="template-card">
+            <div>
+              <div class="template-preview-strip" style="background:${tpl.bg}; color:${tpl.fg};">
+                <strong style="font-size:0.85rem;">${tpl.caption}</strong>
+                <span style="width:28px;height:28px;border-radius:6px;background:${tpl.fg};display:inline-block;"></span>
+              </div>
+              <span class="pill-info">${tpl.category}</span>
+              <h4 class="mt-10">${tpl.name}</h4>
+              <p class="helper-text mt-10">${tpl.description}</p>
+            </div>
+            <button type="button" class="btn btn-primary w-full mt-16" data-use-template="${tpl.id}">Gunakan Template Ini</button>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('[data-use-template]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tpl = QR_TEMPLATES.find((t) => t.id === btn.dataset.useTemplate);
+            if (!tpl) return;
+            state.fgColor = tpl.fg; state.bgColor = tpl.bg; state.caption = tpl.caption; state.customName = tpl.name;
+            syncDesignInputs(); selectQRType(tpl.type, tpl.sampleData); switchView('create');
+            showToast(`Template "${tpl.name}" berhasil dimuat!`, 'success');
+          });
+        });
+      }
+
+      function refreshHistoryUI() {
+        const items = QRHistoryManager.getAll();
+        document.getElementById('historyBadge').textContent = items.length;
+        document.getElementById('statTotalSaved').textContent = items.length;
+
+        const recentContainer = document.getElementById('dashboardRecentList');
+        if (items.length === 0) {
+          recentContainer.innerHTML = `<p class="helper-text">Belum ada QR code tersimpan. Buat QR pertama Anda untuk melihatnya di sini.</p>`;
+        } else {
+          recentContainer.innerHTML = items.slice(0, 4).map((item) => `
+            <div class="recent-row">
+              <div style="min-width:0;"><span class="pill-info">${item.typeLabel}</span><div class="history-title mt-10" style="margin-bottom:0;">${item.label}</div></div>
+              <button type="button" class="btn btn-secondary btn-xs" data-reopen-id="${item.id}">Buka</button>
+            </div>
+          `).join('');
+        }
+
+        const historyGrid = document.getElementById('historyGrid');
+        const emptyState = document.getElementById('historyEmptyState');
+
+        if (items.length === 0) {
+          historyGrid.innerHTML = '';
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+          historyGrid.innerHTML = items.map((item) => `
+            <div class="history-item">
+              <div>
+                <div class="history-thumb" style="background:${item.bgColor};"><img src="${item.thumbUrl}" alt="${item.label}" width="130" height="130" /></div>
+                <div class="history-meta">${item.typeLabel} • ${new Date(item.createdAt).toLocaleDateString('id-ID')}</div>
+                <div class="history-title" title="${item.label.replace(/"/g, '&quot;')}">${item.label}</div>
+              </div>
+              <div class="history-actions">
+                <button type="button" class="btn btn-primary btn-xs" style="flex:1;" data-reopen-id="${item.id}">Buka</button>
+                <button type="button" class="btn btn-danger btn-xs" data-delete-id="${item.id}">Hapus</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        document.querySelectorAll('[data-reopen-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const found = items.find((i) => i.id === btn.dataset.reopenId);
+            if (!found) return;
+            state.fgColor = found.fgColor; state.bgColor = found.bgColor; state.caption = found.caption || ''; state.customName = found.label || '';
+            syncDesignInputs(); selectQRType(found.qrType, found.formData); switchView('create');
+            showToast('QR dimuat ke dalam studio.');
+          });
+        });
+
+        document.querySelectorAll('[data-delete-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            QRHistoryManager.remove(btn.dataset.deleteId);
+            refreshHistoryUI();
+            showToast('Data riwayat dihapus.');
+          });
+        });
+      }
+
+      document.getElementById('clearAllHistoryBtn').addEventListener('click', () => {
+        if (QRHistoryManager.getAll().length === 0) return;
+        if (confirm('Hapus semua QR code tersimpan dari riwayat browser Anda?')) {
+          QRHistoryManager.clearAll(); refreshHistoryUI(); showToast('Semua riwayat QR telah dihapus.');
+        }
+      });
+
+      let bulkItems = [];
+      const bulkInputArea = document.getElementById('bulkInputArea');
+      const bulkSizeSelect = document.getElementById('bulkSizeSelect');
+      const bulkFgColor = document.getElementById('bulkFgColor');
+      const bulkFgHex = document.getElementById('bulkFgHex');
+
+      bulkFgColor.addEventListener('input', () => { bulkFgHex.textContent = bulkFgColor.value.toUpperCase(); });
+
+      document.getElementById('fillBulkSampleBtn').addEventListener('click', () => {
+        bulkInputArea.value = [
+          'https://tokoanda.com/produk-01',
+          'https://tokoanda.com/produk-02',
+          'https://tokoanda.com/produk-03',
+          'VIP-PASS-2026-001',
+          'https://instagram.com/brandanda'
+        ].join('\n');
+      });
+
+      document.getElementById('clearBulkBtn').addEventListener('click', () => {
+        bulkInputArea.value = ''; bulkItems = []; renderBulkResults();
+      });
+
+      document.getElementById('generateBulkBtn').addEventListener('click', async () => {
+        const rawLines = bulkInputArea.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (rawLines.length === 0) { showToast('Masukkan minimal satu baris data.', 'error'); return; }
+        const lines = rawLines.slice(0, 50);
+        const size = parseInt(bulkSizeSelect.value, 10) || 512;
+        const colorDark = bulkFgColor.value || '#0F172A';
+
+        document.getElementById('bulkEmptyState').classList.add('hidden');
+        document.getElementById('bulkLoading').classList.remove('hidden');
+        document.getElementById('bulkResultsGrid').innerHTML = '';
+
+        bulkItems = [];
+        for (let i = 0; i < lines.length; i++) {
+          const text = lines[i];
+          const dataUrl = await buildExportDataURL({ text, size, colorDark, colorLight: '#FFFFFF' });
+          bulkItems.push({ index: i + 1, text, filename: `${String(i + 1).padStart(2, '0')}-${sanitizeFilename(text)}.png`, dataUrl });
+        }
+
+        document.getElementById('bulkLoading').classList.add('hidden');
+        renderBulkResults();
+        showToast(`Berhasil membuat ${bulkItems.length} QR code!`, 'success');
+      });
+
+      document.getElementById('downloadBulkZipBtn').addEventListener('click', async () => {
+        if (bulkItems.length === 0) return;
+        if (typeof JSZip === 'undefined') { showToast('Pustaka JSZip sedang dimuat. Periksa koneksi internet.', 'error'); return; }
+        const zip = new JSZip();
+        const folder = zip.folder('QR-STUDIO-MASSAL');
+        bulkItems.forEach((item) => {
+          folder.file(item.filename, item.dataUrl.split(',')[1], { base64: true });
+        });
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `QR-Studio-Massal-${Date.now()}.zip`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        showToast('Arsip ZIP berhasil diunduh!', 'success');
+      });
+
+      function renderBulkResults() {
+        const grid = document.getElementById('bulkResultsGrid');
+        const countLabel = document.getElementById('bulkCountLabel');
+        const zipBtn = document.getElementById('downloadBulkZipBtn');
+        const emptyState = document.getElementById('bulkEmptyState');
+
+        countLabel.textContent = bulkItems.length;
+        zipBtn.disabled = bulkItems.length === 0;
+
+        if (bulkItems.length === 0) {
+          grid.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        grid.innerHTML = bulkItems.map((item, idx) => `
+          <div class="bulk-item">
+            <img src="${item.dataUrl}" alt="QR ${item.index}" />
+            <div class="bulk-item-label" title="${item.text.replace(/"/g, '&quot;')}">${item.text}</div>
+            <button type="button" class="btn btn-secondary btn-xs w-full" data-bulk-dl="${idx}">Unduh PNG</button>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('[data-bulk-dl]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = bulkItems[Number(btn.dataset.bulkDl)];
+            const a = document.createElement('a');
+            a.href = item.dataUrl; a.download = item.filename; a.click();
+          });
+        });
+      }
+
+      renderTemplates();
+      renderDynamicForm(true);
+      refreshHistoryUI();
+    });
+  </script>
+</body>
+</html>
